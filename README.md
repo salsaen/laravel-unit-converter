@@ -1,58 +1,74 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Unit Converter — Aplikasi Konversi Satuan Berbasis Laravel
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web konversi satuan untuk kategori **Panjang (Length)**, **Berat (Weight)**, dan **Suhu (Temperature)** yang dibangun menggunakan framework Laravel dengan pemrosesan sisi server (*server-side processing*), arsitektur berlapis (*Route – Form Request – Controller – Service – Blade*), validasi batas fisika ketat, antarmuka responsif *mobile-first*, serta cakupan pengujian otomatis (*Unit Test* & *Feature Test*).
 
-## About Laravel
+- **Referensi Spesifikasi Proyek**: [roadmap.sh Unit Converter](https://roadmap.sh/projects/unit-converter)
+- **URL Aplikasi Publik**: laravel-unit-converter-production-8a93c208.up.railway.app
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Repositori Kode Sumber**: `<URL_REPOSITORY_GITHUB_ANDA>`
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+> **Catatan Dokumentasi**: Tambahkan tangkapan layar (*screenshot*) antarmuka beranda dan halaman konversi pada direktori `docs/` (misalnya `docs/screenshot-home.png` dan `docs/screenshot-converter.png`) setelah aplikasi dijalankan, lalu tautkan di bagian ini.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## 1. Tujuan Pembelajaran dan Ruang Lingkup Fitur
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Proyek ini dirancang untuk mengimplementasikan pola rekayasa perangkat lunak web modern yang bersih, aman, dan teruji tanpa bergantung pada basis data (*stateless web application*):
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Ruang Lingkup Fitur Utama
+- **Navigasi Multi-Kategori**: Perpindahan mulus antara halaman beranda (`/`) dan tiga kategori konversi (`/converter/length`, `/converter/weight`, `/converter/temperature`) dengan indikator status aktif dan aksesibilitas pembaca layar (`aria-current="page"`).
+- **Pemrosesan Sisi Server (*Server-Side Processing*)**: Seluruh kalkulasi dieksekusi di server melalui pengiriman formulir HTTP `POST` dengan pola **Post-Redirect-Get (PRG)** untuk mencegah pengiriman ulang data ganda (*duplicate submission*) saat pengguna menyegarkan halaman (*refresh* / `F5`).
+- **Validasi Input dan Batas Fisik Ketat**:
+  - Menolak input kosong (`required`), teks non-numerik (`numeric`), satuan lintas kategori (`Rule::in()`), serta angka yang melampaui batas presisi ganda IEEE 754 (`is_finite()`, mencegah hasil `INF`).
+  - Menolak nilai negatif ($< 0$) pada besaran fisik panjang dan berat, sementara tetap menerima nilai nol ($0$).
+  - Menerima suhu negatif yang valid (seperti $-40^\circ\text{C}$) dan menolak suhu di bawah batas **nol mutlak** ($-273{,}15^\circ\text{C}$, $-459{,}67^\circ\text{F}$, dan $0\text{ K}$).
+- **Retensi State dan Perlindungan Keamanan**:
+  - Mempertahankan nilai input (`old()`) dan pilihan dropdown satuan setelah pengiriman formulir (baik saat berhasil maupun gagal validasi).
+  - Melindungi setiap permintaan `POST` menggunakan token `@csrf` serta mencegah *Cross-Site Scripting* (XSS) melalui *auto-escaping* Blade (`{{ ... }}`).
+- **Antarmuka Responsif dan Aksesibel**: Tata letak *mobile-first* berbasis CSS murni dengan *design tokens* (`:root`), indikator fokus keyboard (`:focus-visible`), pembungkusan angka presisi panjang (`overflow-wrap: anywhere`), serta kompilasi aset melalui Vite tanpa dependensi framework CSS/JS tambahan.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+---
 
-## Agentic Development
+## 2. Daftar Satuan yang Didukung
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+| Kategori | Parameter URL | Jumlah Satuan | Satuan yang Didukung (Kode Internal) |
+| :--- | :--- | :---: | :--- |
+| **Panjang (Length)** | `length` | 8 | Millimeter (`mm`), Centimeter (`cm`), Meter (`m`), Kilometer (`km`), Inch (`inch`), Foot (`foot`), Yard (`yard`), Mile (`mile`) |
+| **Berat (Weight)** | `weight` | 5 | Milligram (`mg`), Gram (`g`), Kilogram (`kg`), Ounce (`ounce`), Pound (`pound`) |
+| **Suhu (Temperature)** | `temperature` | 3 | Celsius (`celsius`), Fahrenheit (`fahrenheit`), Kelvin (`kelvin`) |
 
-```bash
-composer require laravel/boost --dev
+---
 
-php artisan boost:install
-```
+## 3. Teknologi yang Digunakan
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+*Isi kolom **Versi Aktual Terverifikasi** di bawah ini berdasarkan output perintah `php -v`, `php artisan --version`, `composer -V`, dan `node -v` pada lingkungan Anda:*
 
-## Contributing
+| Komponen | Teknologi | Persyaratan Minimum | Versi Aktual Terverifikasi |
+| :--- | :--- | :---: | :---: |
+| **Bahasa Pemrograman** | PHP | $\ge 8.2.0$ | `<VERSI_PHP_AKTUAL>` |
+| **Backend Framework** | Laravel | $11.\text{x}$ / $12.\text{x}$ / $13.\text{x}$ | `<VERSI_LARAVEL_AKTUAL>` |
+| **Manajer Paket PHP** | Composer | $\ge 2.2.0$ | `<VERSI_COMPOSER_AKTUAL>` |
+| **Templating Engine** | Laravel Blade | Bawaan Laravel | Bawaan Laravel |
+| **Frontend Asset Bundler** | Vite + CSS Murni | Node.js $\ge 18.\text{x}$ | `<VERSI_NODE_AKTUAL>` |
+| **Automated Testing** | PHPUnit | Bawaan Laravel | `<VERSI_PHPUNIT_AKTUAL>` |
+| **Penyimpanan Sesi** | File / Cookie Session | Tanpa Database | Tanpa Database |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+## 4. Prasyarat Instalasi
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Pastikan perangkat lunak berikut telah terinstal dan terdaftar di *PATH* sistem operasi Anda:
 
-## Security Vulnerabilities
+1. **PHP** versi $8.2$ atau lebih baru (dengan ekstensi standar Laravel: `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `bcmath`, `fileinfo`).
+2. **Composer** versi $2.2$ atau lebih baru.
+3. **Node.js** versi $18$ LTS atau lebih baru beserta **NPM**.
+4. **Git** untuk kloning dan pengelolaan repositori.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+---
 
-## License
+## 5. Instalasi, Konfigurasi, dan Menjalankan Aplikasi Lokal
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+1. **Unduh repositori proyek**:
+   ```bash
+   git clone <URL_REPOSITORY_GITHUB_ANDA> unit-converter
+   cd unit-converter
