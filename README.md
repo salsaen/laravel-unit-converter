@@ -2,10 +2,9 @@
 
 Aplikasi web konversi satuan untuk kategori **Panjang (Length)**, **Berat (Weight)**, dan **Suhu (Temperature)** yang dibangun menggunakan framework Laravel dengan pemrosesan sisi server (*server-side processing*), arsitektur berlapis (*Route – Form Request – Controller – Service – Blade*), validasi batas fisika ketat, antarmuka responsif *mobile-first*, serta cakupan pengujian otomatis (*Unit Test* & *Feature Test*).
 
-- **Referensi Spesifikasi Proyek**: [roadmap.sh Unit Converter](https://roadmap.sh/projects/unit-converter)
-- **URL Aplikasi Publik**: laravel-unit-converter-production-8a93c208.up.railway.app
-
-- **Repositori Kode Sumber**: `<URL_REPOSITORY_GITHUB_ANDA>`
+**Referensi Spesifikasi Proyek**: [roadmap.sh Unit Converter](https://roadmap.sh/projects/unit-converter)
+- **URL Aplikasi Publik**: [laravel-unit-converter-production-8a93c208.up.railway.app](https://laravel-unit-converter-salsa-8a93c208.up.railway.app/converter/temperature)
+- **Repositori Kode Sumber**: https://github.com/salsaen/laravel-unit-converter
 
 > **Catatan Dokumentasi**: Tambahkan tangkapan layar (*screenshot*) antarmuka beranda dan halaman konversi pada direktori `docs/` (misalnya `docs/screenshot-home.png` dan `docs/screenshot-converter.png`) setelah aplikasi dijalankan, lalu tautkan di bagian ini.
 
